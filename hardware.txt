@@ -43,6 +43,17 @@ setterm --blank 0 #never turn off
             sudo service kmod start
   run:      sensors OR watch sensors
 
+# disable usb inputdevices like keyboard and mouse; rubberducky mitigation
+# mass storage devices will still be allowed
+sudo echo 'blacklist usbhid' > /etc/modprobe.d/usbhid.conf
+# disable mass storage
+sudo echo 'install usb-storage /bin/true' > /etc/modprobe.d/disable-usb-storage.conf
+sudo echo 'blacklist firewire-core' > /etc/modprobe.d/firewire.conf
+sudo echo 'blacklist thunderbolt' > /etc/modprobe.d/thunderbolt.conf
+# to take effect
+sudo update-initramfs -u -k $(uname -r)  #update the boot configuration then reboot
+# to reverse remove the lines from the files
+
 -+-+-+-+-+-+ data storage -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 df -h          #disk partition mountpoint, how full a disk/partition is
 df -i          #number of inodes. if disk reported full this can be the couse of it!
@@ -138,11 +149,6 @@ sudo dd if={installerfile.iso} of=/dev/sdX bs=4M status=progress
 sudo dd if=/dev/urandom of={file.bin} bs=1M count=100
 
 -+-+-+-+-+-+ misc -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-# disable usb inputdevices like keyboard and mouse; rubberducky mitigation
-# mass storage devices will still be allowed
-sudo echo 'blacklist usbhid' > /etc/modprobe.d/usbhid.conf
-sudo update-initramfs -u -k $(uname -r)  #update the boot configuration then reboot
-
 # send tmp and logfiles to ram (for ssd health)
 file: /etc/fstab  #add following lines
   tmpfs  /var/log  tmpfs  defaults,noatime 0 0

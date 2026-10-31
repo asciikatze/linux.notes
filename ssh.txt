@@ -57,8 +57,11 @@ file: /etc/ssh/sshd_config
   Port 22                    #change for security through obscurity
   AddressFamily inet         #only ipv4 allowed
   PermitRootLogin no         #make sure there is another user!
-  PasswordAuthentication no  #set up keyauthentication first!
-# allow or deny users, add to the end
+  PasswordAuthentication no  #set up key-authentication first!
+#help: https://www.baeldung.com/linux/usepam-yes-ssh-effects
+  ChallengeResponseAuthentication no  #allows multi factor authetication
+  usePAM no                           #PAM modules: 2fa, user access management, some extra logging
+#allow or deny users
   AllowUsers {user} {user}
   DenyUsers {user} {user}
   AllowGroups {group} {group}

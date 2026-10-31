@@ -1,3 +1,5 @@
+# in linux everything is a file.
+
 -+-+-+-+-+-+ navigation -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 pwd                #path to working directory
 ls -lah            #list the files in directory, -a hidden files, -l more info, -h human readable sizes
@@ -39,6 +41,9 @@ cat > {file}                   #writes keyboard input into a file, Ctrl+d to sto
 cat >> {file}                  #adds more text to the end of the file
 cat {file1} {file2} > {file3}  #takes file1 and file2 and adds them together into file3
 cat {file1} >> {file2}         #adds file1 to the end of file2
+
+cat <<EOF >> file.txt  #create a file line by line; until you type EOF on last line
+# run again the command above and you add more lines to file.tx until EOF
 
 echo "{randomtext}" > file.txt   #replaces the text in the file
 echo "{randomtext}" >> file.txt  #adds to the end of the file
@@ -144,22 +149,6 @@ tar -xf {archive.tar} {file1.txt} {file2.txt}  #you can extract individually by 
 tar -xf {archive.tar} --wildcards '*.txt'      #extract only .txt files
 tar -xf {archive.tar} -C {/path/to/directory}  #extract to a specific directory
 
--+-+-+-+-+-+ help -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-# midnight-commander filemanager
-sudo apt install mc
-
-# nano editor
-Ctrl + g       #help
-Shift + arrow  #selection
-Ctrl + u       #paste
-Alt + 6        #copy, on mac Esc + 6
-Ctrl + k       #cut
-
-# check file integrity
-sha256sum {file}
-md5sum {file}
-sha256sum {file} | grep {thevaluethatyouwanttocompareto}
-
 -+-+-+-+-+-+ file system +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 bin -> usr/bin    program files, commands
 boot              files needed for the bootloader, initial ram files, linux kernel
@@ -180,6 +169,21 @@ sys               info about devices, drivers, kernel features, similar to proc
 tmp               temprary files, empties after reboot
 usr               bulk of the programs live here
 var               system specific variable files, logs, temporary message files, spool files, occasionly config files, webserver files
-  var/tmp         does not clears after reboot
+var/tmp           does not clears after reboot
 
-# to-do: chcon SELinux
+-+-+-+-+-+-+ help -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+# midnight-commander filemanager
+sudo apt install mc
+
+# nano editor
+Ctrl + g       #help
+Shift + arrow  #selection
+Ctrl + u       #paste
+Alt + 6        #copy, on mac Esc + 6
+Ctrl + k       #cut
+
+# check file integrity
+sha256sum {file}
+md5sum {file}
+sha256sum {file} | grep {thevaluethatyouwanttocompareto}
+

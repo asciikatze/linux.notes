@@ -21,6 +21,7 @@ Ctrl+l OR clear  #clears the screen
 Ctrl+Shift+c     #copy
 Ctrl+Shift+v     #paste
 Ctrl+w           #delete last continous string on the command line
+Ctrl+a  Ctrl+e   #jump to the beginnig of the command line, jump to the end
 
 echo $0  OR  echo $SHELL  #shows what shell you are running
 cat /etc/shells    #list of valid login shells

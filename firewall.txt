@@ -8,10 +8,12 @@ sudo ufw disable
 sudo ufw default deny incoming  #deny all incoming traffic EXCEPt PINGS !
 sudo ufw default allow outgoing
 sudo ufw default deny forward
+file: /etc/default/ufw  #ufw defaults config file
 
 sudo ufw limit 22/tcp  #limit: some protection against brute force, ssh uses tcp
 sudo ufw deny 80/tcp   #deny: ignoring / reject: let the sender know traffic is being denied
 sudo ufw allow 443/tcp
+sudo ufw allow 8000:9000/tcp  #allow port range
 ufw {rule-here} comment '{comment-text-here}'  #add comment to rule
 
 sudo ufw limit from 192.168.1.0/24 to any port 22 proto tcp  #ssh access on port 22 from local network
@@ -30,7 +32,7 @@ sudo ufw allow "{application-name}"
 sudo ufw delete allow "{application-name}"
 
 # custom profile
-# add your custom rules to a file in /etc/ufw/applications.d/{filename}
+file: /etc/ufw/applications.d/{filename}  #add your custom rules here
   [{name}]
   title=
   description=
@@ -69,14 +71,13 @@ sudo ufw allow out on {interface} from {my-ip} to {destination-ip} proto tcp por
 
 # logs
 service rsyslog status  #for ufw logging to work, rsyslog must be enabled.
-
 sudo ufw logging on
                  off  #no managed logging.
-
 sudo ufw logging low     #logs all blocked or allowed packets by defined policies.
                  medium  #same as above, and additionally, it includes packets not matching policies.
                  high    #logs all rate-limiting and without rate limiting.
                  full    #logs all packets without rate limiting.
+
 # logfiles
 grep -i ufw /var/log/syslog
 grep -i ufw /var/log/messages
@@ -96,7 +97,12 @@ sudo tail -f /var/log/ufw.log
   SPT   source port.
   DPT   destination port.
 
+sudo systemctl status ufw  #debug
+
 -+-+-+-+-+-+ fail2ban -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+sudo apt install fail2ban
+sudo systemctl enable fail2ban
+
 # secure ssh connections
 file: /etc/fail2ban/jail.local
   [sshd]

@@ -1,4 +1,5 @@
 -+-+-+-+-+-+ tailscale +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+# help: https://tailscale.com/docs
 # help: https://tailscale.com/blog/how-tailscale-works
 # help: https://tailscale.com/blog/how-nat-traversal-works
 # help: https://www.youtube.com/@Tailscale/videos
@@ -16,9 +17,11 @@ sudo tailscale up --advertise-exit-node  #node act as exit node
 # however if you want to change something use: tailscale set
 sudo tailscale set --help
 sudo tailscale set --ssh=false           #disable tailscale option with =false
-sudo tailscale set --auto-update=true
 sudo tailscale set --hostname {name}     #set a name for the tailscale dashboard
 sudo tailscale set --webclient           #webpage for the client with information and options
+# tailscale can upgrade automatically or by the package manager
+sudo tailscale set --auto-update=false   #disable auto updates
+sudo tailscale update                    #manual update
 
 tailscale switch --list  #shows all available tailnets for this client
 tailscale switch --help
@@ -98,7 +101,10 @@ tailcat serve no-auth-ssh  #the address string authorizes the connection. i do n
 tailcat ssh {address string}
 
 
-# to-do: 
+# to-do: taildrop
 https://www.youtube.com/watch?v=Jn8_Sh4r8d4  acl
 https://www.youtube.com/watch?v=MpxmfpCl20c  serve and funnel
 https://www.youtube.com/watch?v=N3vZrgrSz6g  tailnet lock
+https://tailscale.com/learn/why-split-dns
+https://tailscale.com/docs/reference/dns-in-tailscale
+

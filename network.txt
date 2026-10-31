@@ -1,28 +1,59 @@
-hostname -I     #shows your ip
-ip a            #shows network configuration
-ip a | grep -w "inet"  #ipv4 ip network interface
-ip -s link      #packet flow traffic info
-ip -br -c a     #interface status
-ifconfig        #shows network configuration + packet flow traffic info
-iwconfig        #only wireless info
-ipconfig /all   #in windows
-networkctl status  #with networkd
+# to configure your network interfaces/devices you can use:
+# 'ip -help' commands OR 'man ifconfig' commands
+# the ip command is the new way of doing things
+# basically you can do the same things with either command
 
-ip route show OR ip route OR ip rout OR ip r  #default gateway; network interface; your ip; network
-ip -6 route show   #-6 for ipv6 routing
-route -n           #kernel ip routing table
+ip a           #shows network configuration. a=addr=address
+ifconfig       #shows network configuration
+iwconfig       #only wireless network configuration
+netstat -ei    #shows network configuration
+ipconfig /all  #in windows
+
+networkctl status  #networkstatus with networkd
+ip -br a    #brief interface status and assigned ip
+ip -s link  #packet flow traffic info
+
+hostname -I  #shows your ip
+hostname -d  #network domain name if you have one
+
+# bring interface up/down
+sudo ifconfig {interface} up
+sudo ifconfig {interface} up {ipaddress} netmask {netmask}  #self assign ip with ifconfig, bring interface down before!
+sudo ifconfig {interface} down
+sudo ip link set dev {interface} up
+sudo ip link set dev {interface} down
+
+# add/del ip (temporary)
+sudo ifconfig {interface} add {ip} netmask {netmask}
+sudo ip address add {ip/24} dev {interface}  #more than one can be added
+
+# renew ip
+sudo dhclient -r {interface}  #release current ip
+sudo dhclient -v {interface}  #obtain a new ip  -v verbose
+ipconfig /release  #in windows 
+ipconfig /renew    #in windows
+
+ip route show      #ipv4 routing. route=rout=r
+ip -6 route show   #ipv6 routing
+netstat -rn        #routing table
+route -n           #kernel ip routing table. U up, G gateway
+route add -net default gw {ip} dev {interface}  #add default gateway
 arp -a             #displays the kernels ipv4 network neighbour cache
+cat /proc/net/arp  #same as above
+ip neigh
+
+# routing
+sudo ip route add {network/24} via {gatewayip}  #set a route to another network via gateway
+sudo ip route add {network/24} dev {device}     #set a route to another network via device
+# help: https://www.cyberciti.biz/faq/ip-route-add-network-command-for-linux-explained/
+# help: https://www.cyberciti.biz/faq/howto-linux-configuring-default-route-with-ipcommand/
 ip route get {ip}  #find the route to the ip; interface-metric-gateway that used to reach ip
 ip route list {network/24}
 
-sudo ip route add {network/24} via {gatewayip}  #set a route to another network via gateway
-sudo ip route add {network/24} dev {device}     #set a route to another network via device
-# https://www.cyberciti.biz/faq/ip-route-add-network-command-for-linux-explained/
-# https://www.cyberciti.biz/faq/howto-linux-configuring-default-route-with-ipcommand/
-
-netstat -tunlp                         #network port information
-ss -ltnp OR -tupln OR -atpu OR -tulnw  #network port information
-sudo watch netstat -natup              #active internet connections and listening services. use this!
+# for network port information you can use the ss OR netstat commands
+# to-do: look up the different flag options
+ss -ltnp  OR
+sudo watch netstat -natupl  #active internet connections and listening services. use this!
 
 # network connections with lsof
 sudo lsof -i                  #open network connections
@@ -30,72 +61,68 @@ sudo lsof -i 4                #only ipv4. 6 for ipv6
 sudo lsof -i :{port}          #with -iP shows port number instead of port name
 sudo lsof -i @{ip}            #connections by ip
 sudo lsof -c {program} -a -i  #connections by program. -in shows ip adresses instead of hostnames
+lsof -i -n -P | grep dropbox  #shows connections by dropbox
+lsof -Pnl -i4
 
-# to-do: what can i do with this?
-# to-do: how can i enable disable these modes?
-sudo ifconfig {interface} promisc
-sudo ifconfig {interface} allmulti
+# ping
+ping {ip OR url}       #test connection and with url test dns resolver too. localhost can be pinged
+ping -c {number} {ip}  #set the number of packets otherwise Ctrl+c to stop the ping
+# traceroute
+traceroute {ip OR url}
+tracert {ip}  #in windows
 
 # change computer name
 file: /etc/hostname  AND  file: /etc/hosts
 OR
 sudo hostnamectl set-hostname {computername}
 
-# renew ip
-sudo dhclient -r {network-interface}  #release current ip
-sudo dhclient {network-interface}     #obtain a new ip
-ipconfig /release                     #in windows 
-ipconfig /renew                       #in windows
-
-# ping
-ping {ip OR url}       #localhost is a valid address, Ctrl+c to stop, with url test the dns as well
-ping -c {number} {ip}  #only sends a number of packets
-
-# traceroute
-traceroute {ip OR url}
-tracert {ip}  #in windows
-
-# dns information about urls
-nslookup {url} {dnsserver}
-host {url} {dnsserver}
-whois
-
-dig @{dnsserver} {url}    #if you do not @ declare a dns server your default server will be used
-dig +noall +answer {url}  #simple answer
-
-# NetworkManager on the cli
+# NetworkManager cli
 sudo nmtui
-# information about network connections managed by NetworkManager
-file: /etc/NetworkManager/system-connections/
-
-sudo nmcli connection show  #list all connections
-
-nmcli device wifi                #show available wifi networks
-nmcli device wifi show-password  #show current connected wifi password + QR-code
+file: /etc/NetworkManager/system-connections/  #information about network connections managed by NetworkManager
+sudo nmcli connection show           #list all connections
+nmcli device wifi                    #show available wifi networks
+nmcli device wifi show-password      #show current connected wifi password + QR-code
 netsh wlan show profile * key=clear  #show known wifi networks in windows
 
 watch 'nmcli device wifi | grep -E "IN-USE|{networkname}|{networkname}"'  #monitor two wifi networks
 
-# tips n tricks
-ethtool {network-interface} | grep Speed          #shows speed of ethernet
-sudo ip address add {new2ndhostip/24} dev {eth0}  #temporarly configure secondary ip(del for delete)
-
+ethtool {network-interface} | grep Speed  #shows speed of ethernet
 # test connection between two machines
 sudo apt iperf3 install
 iperf3 -s  #server listening
 iperf3 -c {serverip} -p {serverport}
 
--+-+-+-+-+-+ dns +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-file: /etc/hosts                        #local dns rules. your system looks here first
+# to-do: https://www.youtube.com/watch?v=JLF6y85LZuw
+sudo ifconfig {interface} promisc   #promiscuous mode on
+sudo ifconfig {interface} -promisc  #promiscuous mode off
+sudo ip link set dev {interface} promisc on
+sudo ip link set dev {interface} promisc off
+sudo ifconfig {interface} allmulti
 
-resolvectl status                       #dns config on each network interface
+-+-+-+-+-+-+ dns +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+file: /etc/hosts  #local dns rules; you can add ips and hostnames to this file, your system looks here first
+file: /etc/resolv.conf  #for quick and dirty fix add ip to a nameserver here. not recomended!
+resolvectl status                       #dns config on each network interface. use this!
+sudo resolvectl flush-caches            #clear dns cache
+
+# systemd-resolve replaced by resolvctl on newer systems!
 systemd-resolve --status                #what dns server is being used
-sudo systemctl status systemd-resolved  #dns resolver status
-sudo systemd-resolve --flush-caches     #clear DNS cache
-ipconfig /flushdns                      #clear DNS cache in windows
+sudo systemd-resolve --flush-caches     #clear dns cache
+ipconfig /flushdns                      #clear dns cache in windows
+
+sudo systemctl status systemd-resolved  #dns resolver service status
+
+file: /etc/host.conf  #controls how hostnames are resolved
+
+# dns information about urls
+host {url} {dnsserver}  #gives ip for that url
+nslookup {url} {dnsserver}
+whois
+dig @{dnsserver} {url}    #if you do not @ declare a dns server your default server will be used
+dig +noall +answer {url}  #simple answer
 
 # to-do: where should i configure dns in debian server?
-# help: https://www.tecmint.com/set-permanent-dns-nameservers-in-ubuntu-debian/
+# to-do: what is split dns?
 
 -+-+-+-+-+-+ static ip +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 # Ubuntu server usually uses networkD, desktop uses Network-Manager
@@ -148,6 +175,8 @@ file: /etc/network/interfaces  #dns is NOT set from here !
 sudo systemctl restart networking  OR  sudo systemctl restart networking.service
 
 -+-+-+-+-+-+ help -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+sudo apt install net-tools  #ifconfig, iwconfig, route, netstat, arp
+
 # default ports:
   system ports             from     0 through  1023
   registered ports         from  1024 through 49151
@@ -172,12 +201,10 @@ sudo systemctl restart networking  OR  sudo systemctl restart networking.service
   546,547  DHCPv6 IPv6 version of DHCP
   587      modern secure SMTP that uses encryption
   3389     remote desktop protocol RDP
-
-sudo strace -p {PID} -e network  #shows what the program doing on the network
-sudo apt install net-tools  #if you need netstat ifconfig + more cool tools
+file: /etc/services  #list of reserved ports for services
 
 # ignore 5GHz wifi in ubuntu desktop
-nm-connection-editor
+nm-connection-editor  #gui application
 # band option under the wifitab that will let you select: Automatic, A 5GHz, B/G 2.4GHz
 
 # cups: printer interface
@@ -185,7 +212,7 @@ systemctl disable cups-browsed   #disable cups
 sudo apt autoremove cups-daemon  #remove cups
 cups-service  cups.path  cups.socket
 
-# avahi: apples rendezvous bonjour protocol
+# avahi: apple rendezvous bonjour protocol
 sudo systemctl disable avahi-daemon  #disable avahi
 sudo apt purge avahi-daemon          #remove avahi
 avahi-daemon.socket
@@ -197,4 +224,7 @@ mode4 if your switch support it
 mode6 if your switch does not support it
 mode1 active backup
 # to-do: how to set these up in ubuntu networkd
+
+# to-do: strace
+sudo strace -p {PID} -e network  #shows what the program doing on the network
 

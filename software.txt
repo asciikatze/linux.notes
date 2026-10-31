@@ -149,3 +149,6 @@ locale-gen en_US.UTF-8 && update-locale LC_ALL=en_US.UTF-8
 # help: https://linuxconfig.org/fix-perl-setting-locale-failed-error-in-debian-ubuntu
 
 # help debian iso: https://cdimage.debian.org/cdimage/archive/
+
+
+# to-do: chcon SELinux apparmor
