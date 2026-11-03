@@ -57,8 +57,9 @@ sudo apt edit-sources                     #edit file: /etc/apt/sources.list
 file: /etc/apt/sources.list.d/            #contains program specific repos
 
 # logs for apt
-/var/log/apt/history.log
-/var/log/apt/term.log
+file: /var/log/apt/history.log
+file: /var/log/apt/term.log
+file: /var/log/dpkg.log
 
 # automatic updates
 apt install unattended-upgrades

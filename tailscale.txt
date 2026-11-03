@@ -11,28 +11,26 @@ curl -fsSL https://tailscale.com/install.sh | sh
 sudo tailscale up                        #follow on screen instructions
 sudo tailscale up --help
 sudo tailscale up --auth-key={authkey}   #authkey generated on the web dashboard
-sudo tailscale up --ssh                  #tailscale can manage your ssh connections
-sudo tailscale up --advertise-exit-node  #node act as exit node
+sudo tailscale up --ssh=false            #tailscale can manage your ssh connections
 # with tailscale up you can chain all the options for your machine you want to have on initial login
 # however if you want to change something use: tailscale set
 sudo tailscale set --help
-sudo tailscale set --ssh=false           #disable tailscale option with =false
 sudo tailscale set --hostname {name}     #set a name for the tailscale dashboard
 sudo tailscale set --webclient           #webpage for the client with information and options
 # tailscale can upgrade automatically or by the package manager
 sudo tailscale set --auto-update=false   #disable auto updates
 sudo tailscale update                    #manual update
 
-tailscale switch --list  #shows all available tailnets for this client
-tailscale switch --help
-tailscale switch {id}    #switch to that tailnet account
-
-tailscale status         #view of the world/tailnet from this host. --peers
+-+-+-+-+-+-+ network checks -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+tailscale status  #view of tailnet devices/ips from this host. --peers
 tailscale status --help
 #tip: use this to check if ACL rules are correct and applied
 tailscale status --web --browser  #shows the same but on a webpage format
 tailscale status --json | jq      #json format. jq makes it readeable
-tailscale status --active  #shows only active nodes
+tailscale status --active         #shows only active nodes
+
+tailscale netcheck  #nodes view of the public tailscale infrastructure
+tailscale netcheck --help
 
 tailscale ping {node}  #you can see the route on the tailnet between nodes
 # the route can change as the DERP servers establish a direct route between nodes
@@ -42,10 +40,15 @@ tailscale ping --icmp {node}  #normal ping instead of a tailscale layer ping
 tailscale dns status
 tailscale dns -help
 tailscale dns query {google.com}
+sudo tailscale set --accept-dns=false  #disable dns device by device basis
 # help: https://tailscale.com/docs/features/magicdns
+# help: https://tailscale.com/learn/why-split-dns
+# help: https://tailscale.com/docs/reference/dns-in-tailscale
 
-tailscale netcheck  #nodes view of the public tailscale infrastructure
-tailscale netcheck --help
+sudo tailscale switch --list  #shows all available tailnets for this client
+sudo tailscale switch --help
+sudo tailscale switch {id}    #switch to that tailnet account
+sudo tailscale down           #disconnect device from tailscale network
 
 -+-+-+-+-+-+ subnet routing -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 # access your home network from your tailnet; setting up a host to behave like a router
@@ -68,16 +71,60 @@ ip route add 100.64.0.0/10 via {subnetrouter-local-ip}  #set this on the client 
 
 # site to site
 # help: https://tailscale.com/docs/features/site-to-site
+# configure both ends as a subnet router. both has to be a linux box.
+sudo tailscale set --advertise-routes={network-cidr} --snat-subnet-routes=false --accept-routes
+# in high availability setups --accept-routes=false dependson your network configuration.
+# clamp max segment size MSS to max transmission unit MTU:
+iptables -t mangle -A FORWARD -o tailscale0 -p tcp -m tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu
+# approve roles in dasboard. update ACLs. configure devices for the new routes.
+"grants": [
+    {
+      "src": [ <first-subnet-CIDR> ],
+      "dst": [ <second-subnet-CIDR> ],
+      "ip": ["*"]
+    },
+    {
+      "src": [ <second-subnet-CIDR> ],
+      "dst": [ <first-subnet-CIDR> ],
+      "ip": ["*"]
+    }
+  ]
+
+# error: node acting as both subnet router and exit node; the --snat-subnet-routes=true flag has to be true!
+# error: key expiry can couse network outage!
+
+-+-+-+-+-+-+ exit node +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+# help: https://tailscale.com/docs/features/exit-nodes?tab=linux
+sudo tailscale set --advertise-exit-node=true  #node act as exit node
+# enable ip forwarding with /etc/sysctl.d/ otherwise use /etc/sysctl.conf instead
+  echo 'net.ipv4.ip_forward = 1' | sudo tee -a /etc/sysctl.d/99-tailscale.conf
+  echo 'net.ipv6.conf.all.forwarding = 1' | sudo tee -a /etc/sysctl.d/99-tailscale.conf
+  sudo sysctl -p /etc/sysctl.d/99-tailscale.conf
+
+# ACL: allow access to "dst": [ autogroup:internet ], to use the exit node
+
+# setup for other devices to use exit node:
+sudo tailscale set --exit-node={exitnodeip}      #start using exit node for traffic
+sudo tailscale set --exit-node=                  #stop
+sudo tailscale set --exit-node-allow-lan-access  #allow access to your local network when routing traffic through an exit node
+
+# error: node acting as both subnet router and exit node; the --snat-subnet-routes=true flag has to be true!
+# error: key expiry can couse network outage!
 
 -+-+-+-+-+-+ peer relay -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 # help: https://www.youtube.com/watch?v=wkBSjT1hO6k
 # help: https://tailscale.com/docs/features/peer-relay
+# help: https://tailscale.com/blog/peer-relays-international-networks
 # when direct connection not possible the fallback DERP server infrastructure is slow
 # peer relays facilitate data connection between your hosts by one of your host
 tailscale set --relay-server-port=40000  #you need open port forward for 40000 UDP traffic for your relay host! OR put the machine in a DMZ
 
 # to-do: need some ACL rules to work properly
-# help: https://tailscale.com/blog/peer-relays-international-networks
+
+-+-+-+-+-+-+ acl +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+# help: https://tailscale.com/docs/reference/examples/grants
+# help: https://www.youtube.com/watch?v=Jn8_Sh4r8d4
+# ACL changes appear in the logs and you can view and restore from it
 
 -+-+-+-+-+-+ tailcat +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 # help: https://www.youtube.com/watch?v=pA8e1uX195A
@@ -100,11 +147,24 @@ tailcat serve --ssh-authorized-keys=/home/user1/.ssh/authorized_keys ssh
 tailcat serve no-auth-ssh  #the address string authorizes the connection. i do not recommend!
 tailcat ssh {address string}
 
+-+-+-+-+-+-+ troubleshoot -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+# when a nodes key expire the advertised routes remain configured on other devices but become unreachable
+# tailscale keeps these routes in place intentionally because removing them could leak traffic to untrusted networks
+# to prevent disruption from this behavior, disable key expiry on the nodes used for routing traffic
+# help: https://tailscale.com/docs/how-to/set-up-high-availability
 
-# to-do: taildrop
-https://www.youtube.com/watch?v=Jn8_Sh4r8d4  acl
+# firewall
+# help: https://tailscale.com/docs/how-to/secure-ubuntu-server-with-ufw
+sudo ufw allow in on tailscale0
+
+# web dashboard reports node:tsStateEncrypted=false
+# help: https://tailscale.com/docs/features/secure-node-state-storage
+
+
+# to-do:
+https://tailscale.com/docs/features/taildrop?tab=linux
 https://www.youtube.com/watch?v=MpxmfpCl20c  serve and funnel
 https://www.youtube.com/watch?v=N3vZrgrSz6g  tailnet lock
-https://tailscale.com/learn/why-split-dns
-https://tailscale.com/docs/reference/dns-in-tailscale
+https://www.youtube.com/watch?v=jOcYJ81-3xM  tips
+https://linuxvox.com/blog/uninstall-tailscale-linux/
 

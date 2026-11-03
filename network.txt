@@ -43,6 +43,8 @@ cat /proc/net/arp  #same as above
 ip neigh
 
 # routing
+# added routes disappear after reboot and or after 1-2min when the cache refreshed by dhcp?
+# on desktop add it on the gui settings that seems to stick.
 sudo ip route add {network/24} via {gatewayip}  #set a route to another network via gateway
 sudo ip route add {network/24} dev {device}     #set a route to another network via device
 # help: https://www.cyberciti.biz/faq/ip-route-add-network-command-for-linux-explained/
@@ -100,19 +102,18 @@ sudo ip link set dev {interface} promisc off
 sudo ifconfig {interface} allmulti
 
 -+-+-+-+-+-+ dns +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-file: /etc/hosts  #local dns rules; you can add ips and hostnames to this file, your system looks here first
+file: /etc/hosts        #local dns rules; you can add ips and hostnames to this file, your system looks here first
 file: /etc/resolv.conf  #for quick and dirty fix add ip to a nameserver here. not recomended!
-resolvectl status                       #dns config on each network interface. use this!
-sudo resolvectl flush-caches            #clear dns cache
+file: /etc/host.conf    #controls how hostnames are resolved
+
+resolvectl status             #dns config on each network interface. use this!
+sudo resolvectl flush-caches  #clear dns cache
 
 # systemd-resolve replaced by resolvctl on newer systems!
 systemd-resolve --status                #what dns server is being used
 sudo systemd-resolve --flush-caches     #clear dns cache
 ipconfig /flushdns                      #clear dns cache in windows
-
 sudo systemctl status systemd-resolved  #dns resolver service status
-
-file: /etc/host.conf  #controls how hostnames are resolved
 
 # dns information about urls
 host {url} {dnsserver}  #gives ip for that url

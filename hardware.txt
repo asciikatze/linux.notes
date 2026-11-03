@@ -55,7 +55,8 @@ sudo update-initramfs -u -k $(uname -r)  #update the boot configuration then reb
 # to reverse remove the lines from the files
 
 -+-+-+-+-+-+ data storage -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-df -h          #disk partition mountpoint, how full a disk/partition is
+df -h --total  #disk partition mountpoint, how full a disk/partition is. --total adds a total line at the end.
+# -h count in 1kib=1024byte. -H count in kb=1000byte. default gives the count in bytes.
 df -i          #number of inodes. if disk reported full this can be the couse of it!
 du -sh /* 2>/dev/null | sort -rh  #size of directories in root
 lsblk          #disk partition mountpoint

@@ -28,22 +28,22 @@ different crossover methods exist, always good practice to read the documentatio
 
 ip addressing -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 ip ranges by classification
-class a    1.0.0.0-126.255.255.255  /8   ~16777216 hosts
-class b  128.0.0.0-191.255.255.255  /16  ~65536 hosts
-class c  192.0.0.0-223.255.255.255  /24  ~256 hosts
-class d  224-239 multicast
-class e  240-255 experimental
+class a    1.0.0.0 - 126.255.255.255  /8   ~16777216 hosts
+class b  128.0.0.0 - 191.255.255.255  /16  ~65536 hosts
+class c  192.0.0.0 - 223.255.255.255  /24  ~256 hosts
+class d  224 - 239 multicast
+class e  240 - 255 experimental
 
 private ip ranges
-class a     10.0.0.0-10.255.255.255   /8
-class b   172.16.0.0-172.31.255.255   /24
-class c  192.168.0.0-192.168.255.255  /24
+class a     10.0.0.0 - 10.255.255.255   /8
+class b   172.16.0.0 - 172.31.255.255   /24
+class c  192.168.0.0 - 192.168.255.255  /24
 
-loopback  127.0.0.0-127.255.255.255  /8
+loopback  127.0.0.0 - 127.255.255.255  /8
 to your own computer usually  127.0.0.1 loaclhost
 broadcast to all devices on local network  255.255.255.255
 
-169.254.0.0/16  #link-local address; communication only whitin a subnetwork.
+169.254.0.0/16  link-local address; communication only whitin a subnetwork.
 except 169.254.0.0/24 and 169.254.255.0/24 networks are prohibited for link-local
 help: https://en.wikipedia.org/wiki/Link-local_address
 
@@ -98,6 +98,9 @@ Megabyte  MB  10^6  Bytes     Mebibyte MiB  2^20 Bytes
 Gigabyte  GB  10^9  Bytes     Gibibyte GiB  2^30 Bytes
 Terrabyte TB  10^12 Bytes     Tebibyte TiB  2^40 Bytes
 Petabyte  PB  10^15 Bytes     Pebibyte PiB  2^50 Bytes
+
+the difference is one counts the kilobyte in group of 1000s the other in group of 1024s
+same overall size different groupings for the count.
 
 example
 1TB = ?GiB  TB:10^12 AND GiB:2^30
@@ -156,7 +159,7 @@ match the architecture to actual requirements
    keeps the client and backend versions compatible with each other older versions vs newer versions of the application
    analytics and monitoring
 
-hardware key authentication strategy +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+hardware key authentication -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 2 is one, 1 in none; get 3 keys!
 
 1. universal 2nd factor U2F aka. FIDO or FIDO2
