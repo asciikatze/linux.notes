@@ -1,52 +1,55 @@
 -+-+-+-+-+-+ curl -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+# help: https://curl.se/  https://everything.curl.dev/
 # curl is basically a web browser whitout rendering webpages; dealing only with raw data
 # can do anything that a webbrowser can + talk to web api-s
 # with libcurl you can write programs with it for autoamtion
 
 # download contents of files
-curl {https://url}  #content. like the index.html filecontent. HTTP GET is default if you dont specify
-curl -I {url}       #header. HEAD method is default
-curl -i {url}       #header + content
-curl -fsSL {url}    #-f: fail on error -s: hide progress -S: show error message -L: follow redirects
+curl {https://url}    #content. like the index.html filecontent. HTTP GET is default if you dont specify
+curl -I {url}         #header. HEAD method is default
+curl -i {url}         #header + content
+curl -fsSL {url}      #-f fail on error. -s hide progress. -S show error message. -L follow redirects
+curl -o {file} {url}  #writes to a file
+curl -O {linktofile}  #downloads a specific file
 
-curl -o {file} {url}      #writes to a file
-curl -O {url/index.html}  #downloads a specific file
+# upload a file
+curl -T {file.txt} sftp://{ip}:{port} --user {username}:{password}  #upload a file to sftp
 
-# curl needs the protocol because http is the default. you may run into 300 redirect with default http
-curl -L {url}  #follows the redirect
+# troubleshoot
+# http is the default protocol. you may run into 300 redirect with default http; use -L follow redirects
+curl -v {url}  #verbose; where a connection faliled?
+curl -k {url}  #you can ignore untrusted ssl connection to a website; like self signed or bad cert
 
-curl -v {url}  #good for troubleshooting where a connection faliled
-curl -k {url}  #you can ignore untrusted ssl connection to a website. self signed or bad cert
+# example use cases:
+# querry the website for different information: %{speed_download}  %{remote_ip}  %{local_ip}  %{content_type}
+curl -s {url} -o /dev/null -w '%{response_code}'  #http response code. -w write out a specific data. {} are needed!
 
-curl -s {url} -o /dev/null -w '%{response_code}'  #-s not show progress or error. -w write out a specific data {} is needed: in this case http response code
-# %{speed_download}  %{remote_ip}  %{local_ip}  %{content_type}
-
-curl {url} -H "User-agent:"  #-H add things to or change the header. in this case remove user agent information from header. "User-agent;" blank field with;
-
-# help: https://curl.se/  https://everything.curl.dev/
-# to-do: send email with curl
-
-# upload file
-curl -T {file.txt} sftp://{ip}:{port} --user {username}:{password}  #upload to sftp
+#add things to or change the header -H
+curl {url} -H "User-agent:"  #remove user agent information from header.
 
 # curl website | grep part of lines between {from} and {to} that matches pattern | remove duplicate lines
 # good for sorting file links then use wget to download
 curl {url} | grep -oP '{from}\K.*?(?={to})' | sort -u > {file.txt}
 
+# to-do: send email with curl
+
 -+-+-+-+-+-+ wget -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-# download files
-wget -v {urltofile}                   #download a file
-wget -v --input-file={file.txt}       #list with urls to multiple files
-wget -v --limit-rate=50k {urltofile}  #limit download speed
-#sometimes server wont allow whitout the referer + you can specify the user agent
-wget -v --user-agent="{useragent}" --referer={url} {urltofile}
+wget -v {url-link}               #download a file
+wget -v --input-file={urls.txt}  #list with urls to multiple files
+# set download speed limit:  --limit-rate=50k
+# sometimes server wont allow whitout the referer + you can specify the user agent:
+wget -v --user-agent="{useragent}" --referer={url} {url-link}
+
+# to-do: i dont know if i want to fuck with this; i dont know how it works!
+file: /home/user1/.wget-hsts  #known host databese log
+file: /home/user1/.wgetrc     #create this file to disable logging? but what else is being disabled?
+  hsts=0
 
 -+-+-+-+-+-+ yt-dlp -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 # help: https://github.com/yt-dlp/yt-dlp
 # download hosted media
 yt-dlp -f 'bv*[height=720]+ba' {url}
 yt-dlp -x --audio-format mp3 {url}
-yt-dlp -f 'bv*[height=720]+ba' -a urls.txt  #batch download from file. each url on its own line.
+yt-dlp -f 'bv*[height=720]+ba' -a {urls.txt}  #batch download from file. each url on its own line.
+# error: add this tag if cant find method to download:  --ies Generic,HTML5
 
-# add this tag if cant find method to download
---ies Generic,HTML5

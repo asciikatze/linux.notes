@@ -60,7 +60,7 @@ grep '^{group}:.*$' /etc/group | cut -d: -f4  #members of a group
 #default groups
   adm            monitor system logs
   cdrom          use CD-ROM drives
-  sudo or wheel  administer the system
+  sudo OR wheel  administer the system
   dip            connect to the Internet using a modem
   plugdev        access external storage devices
   lpadmin        configure printers

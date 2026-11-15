@@ -1,10 +1,6 @@
 sudo shutdown now  OR  sudo poweroff  OR  systemctl poweroff  #shutdown
 sudo shutdown -r now  OR  sudo reboot  OR  systemctl reboot   #reboot
-
-uptime   #uptime
-free -h  #memory
-lsmem    #memory
-sudo lshw -short -c memory  #all kind of memory modules
+uptime  #time since last boot
 
 lscpu, lspci, lsusb, lshw    #hardware info
 lscpu --extended             #info on cpu cores
@@ -14,9 +10,11 @@ sudo lshw -html > file.html  #output in a file in html format
 sudo lshw -short             #only important info
 sudo lshw -c network         #network interfaces
 sudo lshw -c storage         #storage interfaces
-sudo lshw -short -c memory   #all kind of memory modules
-free -h                      #system memory availability
-lsmem                        #memory modules
+
+sudo lshw -short -c memory   #list of different memory modules
+free -h  #memory
+lsmem    #memory
+
 lspci -k | grep -EA3 'VGA|3D|Display'  #show videocard and video driver
 
 sudo dmidecode	                       #extensive hardware information
@@ -37,11 +35,10 @@ setterm --blank 1 #after 1 min the screen goes blank. press any key to come back
 setterm --blank 0 #never turn off
 # does not work via ssh you must run it locally if you get the error:  setterm: terminal xterm-256color does not support --blank
 
-# temperature sensor: lm-sensors
-  install:  sudo apt install lm-sensors
-  setup:    sudo sensors-detect
-            sudo service kmod start
-  run:      sensors OR watch sensors
+# temperature sensor
+sudo apt install lm-sensors                        #install
+sudo sensors-detect  AND  sudo service kmod start  #configure
+sensors  OR  watch sensors                         #run
 
 # disable usb inputdevices like keyboard and mouse; rubberducky mitigation
 # mass storage devices will still be allowed
@@ -53,6 +50,11 @@ sudo echo 'blacklist thunderbolt' > /etc/modprobe.d/thunderbolt.conf
 # to take effect
 sudo update-initramfs -u -k $(uname -r)  #update the boot configuration then reboot
 # to reverse remove the lines from the files
+
+# firmware
+sudo fwupdmgr refresh
+sudo fwupdmgr get-updates
+sudo fwupdmgr update
 
 -+-+-+-+-+-+ data storage -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 df -h --total  #disk partition mountpoint, how full a disk/partition is. --total adds a total line at the end.

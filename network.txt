@@ -1,20 +1,22 @@
 # to configure your network interfaces/devices you can use:
 # 'ip -help' commands OR 'man ifconfig' commands
-# the ip command is the new way of doing things
+# the ip command is the new way of doing things. the older programs are packaged in net-tools.
+sudo apt install net-tools  #ifconfig, iwconfig, route, netstat, arp
 # basically you can do the same things with either command
 
 ip a           #shows network configuration. a=addr=address
 ifconfig       #shows network configuration
 iwconfig       #only wireless network configuration
 netstat -ei    #shows network configuration
+networkctl status  #networkstatus with networkd
 ipconfig /all  #in windows
 
-networkctl status  #networkstatus with networkd
+curl https://ipinfo.io/ip  #shows your public ip. as long as the website is up.
+hostname -I  #shows your local ip
+hostname -d  #network domain name if you have one
+
 ip -br a    #brief interface status and assigned ip
 ip -s link  #packet flow traffic info
-
-hostname -I  #shows your ip
-hostname -d  #network domain name if you have one
 
 # bring interface up/down
 sudo ifconfig {interface} up
@@ -53,8 +55,10 @@ ip route get {ip}  #find the route to the ip; interface-metric-gateway that used
 ip route list {network/24}
 
 # for network port information you can use the ss OR netstat commands
-# to-do: look up the different flag options
-ss -ltnp  OR
+# -t tcp. -u udp. -l listening. -a listening and connected. -n numeric port numbers. -p processname
+ss -tuanp  #all connections
+ss -tulnp  #listening connections
+OR
 sudo watch netstat -natupl  #active internet connections and listening services. use this!
 
 # network connections with lsof
@@ -93,6 +97,7 @@ ethtool {network-interface} | grep Speed  #shows speed of ethernet
 sudo apt iperf3 install
 iperf3 -s  #server listening
 iperf3 -c {serverip} -p {serverport}
+# help: https://www.youtube.com/watch?v=kGaD6KwyihA
 
 # to-do: https://www.youtube.com/watch?v=JLF6y85LZuw
 sudo ifconfig {interface} promisc   #promiscuous mode on
@@ -126,8 +131,8 @@ dig +noall +answer {url}  #simple answer
 # to-do: what is split dns?
 
 -+-+-+-+-+-+ static ip +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-# Ubuntu server usually uses networkD, desktop uses Network-Manager
-# set that static ip with networkD:
+# ubuntu server usually uses networkd, desktop uses Network-Manager
+# set that static ip with networkd:
 file: /etc/netplan/00-installer-config.yaml
   network:
     version: 2
@@ -150,7 +155,7 @@ sudo netplan try  #KILLS THE NETWORK CONNECTION! YOU NEED TO BE AT THE sERVER!
 sudo netplan apply
 sudo reboot
 
-# set to dynamic ip with networkD:
+# set to dynamic ip with networkd:
 file: /etc/netplan/00-installer-config.yaml
   network:
     ethernets:
@@ -158,12 +163,12 @@ file: /etc/netplan/00-installer-config.yaml
         dhcp4: true
     version: 2
 
-# on Ubuntu cloud-init can manage the interface.. so find out if it does and disable it!
+# on ubuntu cloud-init can manage the interface.. so find out if it does and disable it!
 file: /etc/cloud/cloud.cfg.d/subiquity-disable-cloudinit-networking.cfg
   network: {config: disabled}
 # help: https://cloudinit.readthedocs.io/en/latest/reference/network-config.html
 
-# static ip on Debian
+# static ip on debian
 file: /etc/network/interfaces  #dns is NOT set from here !
   # The primary network interface
   auto {network_interface}
@@ -176,7 +181,7 @@ file: /etc/network/interfaces  #dns is NOT set from here !
 sudo systemctl restart networking  OR  sudo systemctl restart networking.service
 
 -+-+-+-+-+-+ help -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-sudo apt install net-tools  #ifconfig, iwconfig, route, netstat, arp
+file: /etc/services  #list of reserved ports for services
 
 # default ports:
   system ports             from     0 through  1023
@@ -202,7 +207,6 @@ sudo apt install net-tools  #ifconfig, iwconfig, route, netstat, arp
   546,547  DHCPv6 IPv6 version of DHCP
   587      modern secure SMTP that uses encryption
   3389     remote desktop protocol RDP
-file: /etc/services  #list of reserved ports for services
 
 # ignore 5GHz wifi in ubuntu desktop
 nm-connection-editor  #gui application

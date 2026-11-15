@@ -91,7 +91,7 @@ iptables -t mangle -A FORWARD -o tailscale0 -p tcp -m tcp --tcp-flags SYN,RST SY
   ]
 
 # error: node acting as both subnet router and exit node; the --snat-subnet-routes=true flag has to be true!
-# error: key expiry can couse network outage!
+# error: key expiry can cause network outage!
 
 -+-+-+-+-+-+ exit node +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 # help: https://tailscale.com/docs/features/exit-nodes?tab=linux
@@ -101,7 +101,7 @@ sudo tailscale set --advertise-exit-node=true  #node act as exit node
   echo 'net.ipv6.conf.all.forwarding = 1' | sudo tee -a /etc/sysctl.d/99-tailscale.conf
   sudo sysctl -p /etc/sysctl.d/99-tailscale.conf
 
-# ACL: allow access to "dst": [ autogroup:internet ], to use the exit node
+# ACL: allow access to "dst": ["autogroup:internet"], to use the exit node
 
 # setup for other devices to use exit node:
 sudo tailscale set --exit-node={exitnodeip}      #start using exit node for traffic
@@ -109,7 +109,7 @@ sudo tailscale set --exit-node=                  #stop
 sudo tailscale set --exit-node-allow-lan-access  #allow access to your local network when routing traffic through an exit node
 
 # error: node acting as both subnet router and exit node; the --snat-subnet-routes=true flag has to be true!
-# error: key expiry can couse network outage!
+# error: key expiry can cause network outage!
 
 -+-+-+-+-+-+ peer relay -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 # help: https://www.youtube.com/watch?v=wkBSjT1hO6k
@@ -124,10 +124,12 @@ tailscale set --relay-server-port=40000  #you need open port forward for 40000 U
 -+-+-+-+-+-+ acl +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 # help: https://tailscale.com/docs/reference/examples/grants
 # help: https://www.youtube.com/watch?v=Jn8_Sh4r8d4
+# help: https://www.youtube.com/watch?v=K156kba-OqU
 # ACL changes appear in the logs and you can view and restore from it
 
 -+-+-+-+-+-+ tailcat +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 # help: https://www.youtube.com/watch?v=pA8e1uX195A
+# help: https://www.youtube.com/watch?v=QkmjKr2QXM8
 # tailcat uses the tailscale DERP server infrastructure whitout a tailscale account.
 # install: https://github.com/tailscale/tailcat
 

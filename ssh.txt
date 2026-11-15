@@ -111,6 +111,8 @@ ps aux | grep sshd:        #first number after the username is the process ID, k
 # source:  https://www.openssh.org/legacy.html
 ssh -oHostKeyAlgorithms=+ssh-rsa {user}@{serverip}
 
+
 # help: https://www.ssh.com/academy/ssh
+# help: https://gatezh.com/posts/macos-secure-enclave-ssh-keys/
 # to-do: send a command via ssh:  ssh -t {user}@{server} 'sudo reboot'
 

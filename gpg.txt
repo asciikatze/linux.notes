@@ -44,6 +44,18 @@ gpg --verify {file.sig} {file}
 echo "{text goes here.}" | gpg --clearsign -u {userid} > {signedmessage.txt}  #adds pgp signature to clear text message
 gpg --verify {signedmessage.txt}  #if the message altered after creation it will say BAD signature
 
+-+-+-+-+-+-+ password encryption +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+# encrypt with a symmetric cipher using a passphrase.
+gpg -c {file.txt}  #encrypt --symmetric default ciper AES128
+gpg --symmetric --cipher-algo AES256 {file.txt}                #choose different ciper
+gpg -o {filename} --symmetric --cipher-algo AES256 {file.txt}  #name the encryted file --output
+gpg --armor --symmetric --cipher-algo AES256 {file.txt}        #output base64 encoded ascii text --armor
+gpg --sign --symmetric --cipher-algo AES256 {file.txt}         #sign the encrypted file
+
+gpg -d {file.txt}  #decrypt
+
+# help: https://tutonics.com/articles/gpg-encryption-guide-part-4-symmetric-encryption/
+
 -+-+-+-+-+-+ help -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 # files located in /home/user/.gnupg directory
 chmod 700 /home/user/.gnupg  #permissions

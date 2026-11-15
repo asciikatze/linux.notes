@@ -18,10 +18,15 @@ echo "{text}" > /dev/pts/3  #writes a text to standard output on device dev/pts/
 Ctrl+Alt+t       #open terminal window
 Ctrl+d OR exit   #exit terminal
 Ctrl+l OR clear  #clears the screen
-Ctrl+Shift+c     #copy
-Ctrl+Shift+v     #paste
-Ctrl+w           #delete last continous string on the command line
+Ctrl+Shift+c  Ctrl+Shift+v  #copy paste
+Ctrl+w           #delete last continous string on the command line behing the cursor
 Ctrl+a  Ctrl+e   #jump to the beginnig of the command line, jump to the end
+Ctrl+r           #search command history. Ctrl+r again to show older matches. Enter to run. RightArrow to put it on line
+Alt+.            #insert last argument from last command. Alt+. again goes back for arguments
+Ctrl+u  Ctrl+y   #copies whatewer you typed on command line; then paste it back
+Ctrl+z  #puse a running program puts it in the background and gives you the command line
+fg      #resumes the program
+jobs    #show all the paused programs
 
 echo $0  OR  echo $SHELL  #shows what shell you are running
 cat /etc/shells    #list of valid login shells
@@ -96,4 +101,6 @@ read {VARIEABLE}  #the script waits for your input{value} and then stores that i
 sleep 10 && echo "hello"  #terminal sleeps for 10 seconds then writes out hello
 
 echo -e "\a"  OR  echo -e "\007"  #play the bell sound. ansi code
+
+# help: https://linuxvox.com/blog/why-are-core-dump-files-generated/
 

@@ -1,3 +1,6 @@
+network and systems architecture
+
+osi model -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 layer1 physical      the wires
 layer2 data link     defines format of data, simple switches routing by mac address
 layer3 network       physical path, routers and layer3 switchews, routing by ip address, vlans opereate here
@@ -210,4 +213,17 @@ raid strategy for 3 disks -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
    realistically you need 4 disks because you need 1 spare ready to swap in. half of all disk space usable
 
 2. raid1 mirror 2 disks then 1 configured as a hot spare. 1 disk usable capacity; third of all disk space usable
+
+partitioning +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+# boot partition
+efi  fat32  500MiB-1024MiB
+
+# swap partition
+# on mechanical hdd put on a separate partititon
+# put in the begining of the hdd drive for faster times, faster head movements.
+# on ssh you can use swap file
+swap  2GiB-4GiB
+
+# system partition /
+# you can separate a home partition /home
 

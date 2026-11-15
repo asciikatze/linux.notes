@@ -86,3 +86,6 @@ systemctl status nginx
 # to-do: access log and error log?
 # to-do: how does a reverse proxy work?
 
+
+# to-do: caddy webserver  https://github.com/caddyserver/caddy
+

@@ -2,23 +2,14 @@
 # initramfs is a whole operating system, very small, loaded from a compressed archive file in /boot and run from memory
 # /boot is where the vmlinuz(compressed kernel file) and initrd memtest lives System.map(where the modules are) config(configs when the kernel compiled)
 # /lib/modules here are the moduls the System.map looks for
+
 # to-do: how to roll back to a previous kernel version (how to delete/reinstall a kernel version)(how to deal with kernel panic)
 # to-do: kernel modules adding and removing
+# help: https://www.youtube.com/watch?v=QExYi4otgnE
 
--+-+-+-+-+-+ partitioning -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-# boot partition
-efi  fat32  500MiB-1024MiB
-
-# swap partition
-# on mechanical hdd put on a separate partititon
-# put in the begining of the hdd drive for faster times, faster head movements.
-# on ssh you can use swap file
-swap  2GiB-4GiB
-
-# system partition
-/
-# you can separate a home partition
-/home
+sudo mokutil --sb-state  #is secure boot enabled?
+sudo mokutil --kek       #show kek certificates. key enrollment key database (keys for database changes)
+sudo mokutil --db        #show db certificates. secure boot authorized signature database
 
 -+-+-+-+-+-+ grub -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 # if you install grub you will might be given the choice of:
@@ -43,4 +34,11 @@ file: /etc/modules
 # blacklist a module not to be loaded
 file: /etc/modprobe.d/blacklist.conf
 
+-+-+-+-+-+-+ kvm +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+# AMT(active managemnt tech) intel-vpro: built in remote kvm capability
+# intel network card, intel graphics, intel vpro cpu from 
+# enable/disable in bios menu (may not apper in menu and always enabled)
+# vpro-essentials aka intel-standars-manageability: limited version
+# before boot in start up menu enter management-engine-setup; enter MEBx default login: admin
+# help: https://www.youtube.com/watch?v=k909PH3Y_sk
 

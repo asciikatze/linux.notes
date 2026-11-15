@@ -89,6 +89,10 @@ sudo systemctl restart systemd-journald   #restarts systemd-journald
 journalctl -b        #shows all syslog messages since the current boot.
            -f        #follow syslog messages
 
+grep "Accepted password" /var/log/auth.log  #successful logins
+grep "Failed password" /var/log/auth.log    #login attempt with wrong password
+grep "Disconnected" /var/log/auth.log       #logout
+
 -+-+-+-+-+-+ config -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 # some security configurations
 file: /etc/sysctl.conf
