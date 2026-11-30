@@ -21,6 +21,8 @@ sudo tailscale set --webclient           #webpage for the client with informatio
 sudo tailscale set --auto-update=false   #disable auto updates
 sudo tailscale update                    #manual update
 
+tailscale get  #show client configuration
+
 -+-+-+-+-+-+ network checks -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 tailscale status  #view of tailnet devices/ips from this host. --peers
 tailscale status --help
@@ -49,6 +51,9 @@ sudo tailscale switch --list  #shows all available tailnets for this client
 sudo tailscale switch --help
 sudo tailscale switch {id}    #switch to that tailnet account
 sudo tailscale down           #disconnect device from tailscale network
+
+tailscale set --shields-up        #block incomming connectios
+tailscale set --shields-up=false  #allow incoming connections
 
 -+-+-+-+-+-+ subnet routing -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 # access your home network from your tailnet; setting up a host to behave like a router

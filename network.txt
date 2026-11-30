@@ -230,6 +230,7 @@ mode6 if your switch does not support it
 mode1 active backup
 # to-do: how to set these up in ubuntu networkd
 
+# to-do: tcpdump
 # to-do: strace
 sudo strace -p {PID} -e network  #shows what the program doing on the network
 

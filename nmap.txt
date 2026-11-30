@@ -6,7 +6,7 @@ sudo nmap scanme.nmap.org    #scan url
 
 sudo nmap -sL {targetnetwork/24}  #list devices on network
 sudo nmap -sn {targetnetwork/24}  #ping scan: ICMP echo. host discovery. -sP is the same
-sudo nmap -Pn {targetip}          #port scan without host discovery. if ping is blocked
+sudo nmap -Pn {targetip}          #port scan without host discovery, skips the ping. if ping is blocked use this
 
 sudo nmap -sV {targetip}  #identify running services
 sudo nmap -sC {targetip}  #identify running services then use default scipts on them
@@ -21,7 +21,7 @@ sudo nmap -sL 192.168.1.2-6 --exclude 192.168.1.4  #scan range of ips + exclusio
 sudo nmap -sL 192.168.1.0/24 --exclude 192.168.1.4 > list.txt  #writes the output to a file
 sudo nmap -iL {hosts.txt} -oN {output.txt}  #targets from file. results to file. -oX provides xml output
 
-# filtered   : nmap cant tell if open or closed its been behind some kind of firewall
+# filtered   : nmap cant tell if open or closed its been behind some kind of firewall, host dropping connection
 # unfiltered : acessable but again nmap cant determine if open
 # open|filtered  closed|filtered : same
 
@@ -39,6 +39,11 @@ nmap -n -Pn -p 445 --data-length 24  #adds random data to th scan packets; break
 {...} -sV --script-args http.useragent={useragentstring}  #with -sV good practice to use this
 nmap {ip} -D {spoofip1},{spoofip2},{spoofip3}  #ip spoof
 nmap {ip} --spoof-mac {macaddress}             #mac spoof
+
+nmap -Pn -n -T4 --min-rate 1000 -p- {ip}  #scan all ports quick
+
+# tip
+curl internetdb.shodan.io/{public-ip}  #show shodan scan information
 
 -+-+-+-+-+-+ proxy +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 # help: https://www.youtube.com/watch?v=aKm3ZjNlH2E

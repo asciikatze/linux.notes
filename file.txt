@@ -178,7 +178,10 @@ var               system specific variable files, logs, temporary message files,
 var/tmp           does not clears after reboot
 
 -+-+-+-+-+-+ help -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-# midnight-commander filemanager
+# midnight-commander is a two panel filemanager
+# in console for mouse support you need the package: gpm
+# for shortcuts if Alt interfere with other commands use Esc instead
+# to close dialog box press Esc twice
 sudo apt install mc
 
 # nano editor
@@ -192,4 +195,7 @@ Ctrl+k       #cut line or selected
 sha256sum {file}
 md5sum {file}
 sha256sum {file} | grep {thevaluethatyouwanttocompareto}
+
+
+# to-do: vi and vim
 

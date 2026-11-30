@@ -1,13 +1,45 @@
+-+-+-+-+-+-+ iptables -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+# netfilter: kernel framework. iptables: packet selection system.
+# default tables: filter, nat, mangle, raw, security
+# defailt chains: input, output, forward, prerouting, postrouting
+# default targets: accept, drop, reject, log, return
+# creating rules = match + target
+# ip6tables handles ipv6!
+
+apt install iptables-presistent  #package for presistent rule change!
+
+iptables -L  #list policies
+iptables -P {chain} {policy}  #change policy
+iptables -P INPUT DROP  #drop all incoming packets
+iptables -I INPUT -p tcp --dport 22 -j DROP  #drop all ssh connections
+
+# use iptables -A to append more rules, iptables -D to delete a rule
+iptables -A INPUT -p tcp --dport 22 -s {sourceip} -j ACCEPT  #allow ssh from specific ip
+
+# configure webserver http and https
+iptables -A INPUT -p tcp --dport 80 -j ACCEPT
+iptables -A INPUT -p tcp --dport 443 -j ACCEPT
+# allow dns traffic
+iptables -A INPUT -p tcp --dport 53 -j ACCEPT
+iptables -A INPUT -p udp --dport 53 -j ACCEPT
+
+# configure ftp server
+iptables -A INPUT -p tcp --dport 21 -j ACCEPT
+iptables -A INPUT -p tcp --dport 20 -j ACCEPT
+iptables -A INPUT -m conntrack --cstate ESTABLISHED,RELATED -j ACCEPT
+
+iptables -F  #flush all rules except policies
+
 -+-+-+-+-+-+ ufw +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 # help: https://help.ubuntu.com/community/UFW
 sudo ufw status  OR  sudo ufw status verbose
-sudo ufw enable
+sudo ufw enable  #add rule for ssh if you manage a remote server before you enable !
 sudo ufw disable
 
 # add rules
 sudo ufw default deny incoming  #deny all incoming traffic EXCEPt PINGS !
 sudo ufw default allow outgoing
-sudo ufw default deny forward
+sudo ufw default deny routed    #you are not a router
 file: /etc/default/ufw  #ufw defaults config file
 
 sudo ufw limit 22/tcp  #limit: some protection against brute force, ssh uses tcp
@@ -82,6 +114,7 @@ sudo ufw logging low     #logs all blocked or allowed packets by defined policie
 grep -i ufw /var/log/syslog
 grep -i ufw /var/log/messages
 grep -i ufw /var/log/kern.log
+AND
 sudo tail -f /var/log/ufw.log
   IN    device for incoming traffic.
   OUT   device for outgoing traffic.
@@ -98,6 +131,14 @@ sudo tail -f /var/log/ufw.log
   DPT   destination port.
 
 sudo systemctl status ufw  #debug
+
+-+-+-+-+-+-+ firewalld +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+sudo firewall-cmd --permanent --add-service=ssh  #add rule
+sudo firewall-cmd --permanent --add-port=22/tcp  #add rule
+sudo firewall-cmd --reload                       #activate rule
+sudo firewall-cmd --list-all                     #list rules
+
+# help: https://www.youtube.com/watch?v=sHwLUPnK1EU
 
 -+-+-+-+-+-+ fail2ban -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 sudo apt install fail2ban
@@ -120,37 +161,3 @@ fail2ban-client status {jailname}  #shows the satate of the jail
 
 # question: how is this different from ssh config max tries?
 
--+-+-+-+-+-+ iptables -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-# netfilter: kernel framework. iptables: packet selection system.
-# default tables: filter, nat, mangle, raw, security
-# defailt chains: input, output, forward, prerouting, postrouting
-# default targets: accept, drop, reject, log, return
-# creating rules = match + target
-# ip6tables handles ipv6!
-
-apt install iptables-presistent  #package for presistent rule change!
-
-iptables -L  #list policies
-iptables -P {chain} {policy}  #change policy
-iptables -P INPUT DROP  #drop all incoming packets
-iptables -I INPUT -p tcp --dport 22 -j DROP  #drop all ssh connections
-
-# use iptables -A to append more rules, iptables -D to delete a rule
-iptables -A INPUT -p tcp --dport 22 -s {sourceip} -j ACCEPT  #allow ssh from specific ip
-
-# configure webserver http and https
-iptables -A INPUT -p tcp --dport 80 -j ACCEPT
-iptables -A INPUT -p tcp --dport 443 -j ACCEPT
-# allow dns traffic
-iptables -A INPUT -p tcp --dport 53 -j ACCEPT
-iptables -A INPUT -p udp --dport 53 -j ACCEPT
-
-# configure ftp server
-iptables -A INPUT -p tcp --dport 21 -j ACCEPT
-iptables -A INPUT -p tcp --dport 20 -j ACCEPT
-iptables -A INPUT -m conntrack --cstate ESTABLISHED,RELATED -j ACCEPT
-
-iptables -F  #flush all rules except policies
-
-
-# to-do: firewalld

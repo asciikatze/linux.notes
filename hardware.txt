@@ -16,6 +16,7 @@ free -h  #memory
 lsmem    #memory
 
 lspci -k | grep -EA3 'VGA|3D|Display'  #show videocard and video driver
+dmesg -w                               #hardare logs in follow mode
 
 sudo dmidecode	                       #extensive hardware information
 sudo dmidecode -s system-product-name  #for my macbook

@@ -1,30 +1,33 @@
 -+-+-+-+-+-+ git +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 # help: https://git-scm.com/docs
+# help: https://www.youtube.com/watch?v=c5TSRxrDEK8
 
-# set up a local repository
-mkdir /home/user1/git
-#navigate to that directory
+# clone to a local repository
+mkdir /home/user1/git  #navigate to that directory
 git clone https://github.com/username/repository.git
-OR
-git init  #initialize a local repository, creates all the necessary files in .git folder
-#set your identity
-git config user.name  AND  git config user.email  #shows what is being used
 git config user.name {name}                 #set name
 git config user.email {dummy-github-email}  #set email
-git config --global user.name {name}        #set global default values
-#set the remote repository
+# set the remote repository
 git remote -v  #check the link to the remote repo
 git remote add origin https://github.com/username/repository.git  #add link if nothing present
 git remote set-url origin git@github.com:username/repository.git  #change link, in this case to use ssh
 
+# set up a local repository
+mkdir /home/user1/git  #navigate to that directory
+# add --global to set all global defaults
+git config --global user.name {name}                 #set name
+git config --global user.email {dummy-github-email}  #set email
+git config --global init.defaultBranch main          #set the default branch to main
+git init  #initialize a local repository, creates all the necessary files in .git folder
+
 git remote add {remotename} {linktoremote/repo.git}  #you can add more than one remote
 git remote remove {remotename}
 
--+-+-+-+-+-+ setup ssh +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+# ssh config setup
 # use your best practices for generating and managing ssh keys
 # GO TO https://github.com LOG IN and upload your public key
 ssh -T git@github.com  #test the connection
-
+# ssh config file setup
 file: ~/.ssh/config
   Host github-personal
     Hostname github.com
@@ -39,31 +42,48 @@ git rm {file}           #delete a file + add the deletion to staging
 git rm -r {folder}      #delete a folder + add the deletion to staging
 git rm --cached {file}  #removes + untracks the file but does not delete it
 
-# (2) staging. review, adjust, remove changes
-#review
+# (2) nevigate branches
+git checkout {commit-hash}  #load the state of the repo of the time of that commit
+# the HEAD is pointing to that commit. you see the state of the repo at that time
+git switch main  #switch back to the latest state
+
+git branch                  #show branches. * shows active branch
+git branch {newbranchname}  #create a new branch
+
+git switch main         #switch back to the latest state
+git merge {branch}      #merge the granch to main
+git branch -d {branch}  #delete branch
+
+# (3) staging. review, adjust, remove changes
+# review
 git status      #keep an eye on working files, set what files git tracks
 git diff        #show changes
-git reset       #removes everything from staging
+git restore {file}  #revert file to the last commit
 
+# stage
 git add {file}  #add a file to staging for commit. this can work: git add *.txt
 git add --all   #add the entire project to staging  OR -A
 git add .       #add all the files in current working directory and subdirectories to staging
 git add *       #stages new and modified files but NOT deleted ones
+git reset       #removes everything from staging
 
-# (3) commit changes
+# (4) commit changes
 git commit -m "{title}" -m "{description}"  #finalizing commit for push, -a automatically stage modified and deleted files in this step
 git log                    #show commit history
+git log --oneline
 git reset HEAD~            #undo the last commit set everything back to before previous stage
 
-# (4) push changes
-git push -u origin main  OR  git push --all
-# -u --set-upstream  configures the default upstream location; dont need to use it all the time.
+# (5) push changes
+git push -u origin main  #-u --set-upstream  configures the default upstream location.
 # origin  is the name of the remote you want to push to
 # main    is the name of the branch
+git push
+
 git branch -M main  #set the branch if needed
 
-# (5) keep updated with the remote repository
-git pull   #pull=fetch+merge; NOT ADVISED to use this!
+# (6) keep updated with the remote repository
+git pull   #pull=fetch+merge
+# do it step by step!
 git fetch  #download remote commits
 git merge  #merge local and remote commits; updates main branch pointer
 # if i merge it results in a new branch with a merge commit bringing the baranc back to main
@@ -84,3 +104,4 @@ git commit -m "merge {remote name} as a subtree"
 # puts the other repo in a directory in your repo that you merge the other into.
 git subtree add --prefix={new directory name} {repository url OR path} {branch}
 git subtree add --prefix=shutdownconfirm.sh ../shutdownconfirm.sh main  #example
+

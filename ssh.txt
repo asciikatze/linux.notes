@@ -1,4 +1,6 @@
 -+-+-+-+-+-+ ssh client -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+# help: https://www.ssh.com/academy/ssh
+
 ssh {user}@{serverip}                              #whitout {user}@ uses the client username
 ssh -p {portnumber} {user}@{serverip}              #specify the port, 22 is the default
 ssh -i ~/.ssh/{private-keyfile} {user}@{serverip}  #connect with a specific key. benefical if you have lots of keys
@@ -59,6 +61,7 @@ file: /etc/ssh/sshd_config
   PermitRootLogin no         #make sure there is another user!
   PasswordAuthentication no  #set up key-authentication first!
 #help: https://www.baeldung.com/linux/usepam-yes-ssh-effects
+  KbdInteractiveAuthentication no
   ChallengeResponseAuthentication no  #allows multi factor authetication
   usePAM no                           #PAM modules: 2fa, user access management, some extra logging
 #allow or deny users
@@ -68,7 +71,10 @@ file: /etc/ssh/sshd_config
   DenyGroups {group} {group}
 
 # after editing file: /etc/ssh/sshd_config
-sudo systemctl restart sshd
+sudo sshd -t                 #test config file syntax
+sudo sshd -T                 #list all active configuration parameter
+sudo sshd -T | grep -E "^(permitroot|passwordauth|pubkeyauth|allowusers)"
+sudo systemctl restart sshd  #when everything looks good restart or reload
 
 # cloud init configuration can still enable password authentication. audit the init config file!
 file: /etc/ssh/sshd_config.d/50-cloud-init.conf
@@ -107,12 +113,14 @@ ps aux | grep sshd:        #first number after the username is the process ID, k
   privatekey  -rw-------
 
 # connecting to my old 2008macintosh gives error:  no matching host key type found. Their offer: ssh-rsa,ssh-dss
-# add this option:  -oHostKeyAlgorithms=+ssh-rsa
+# add this option:  -o HostKeyAlgorithms=+ssh-rsa
 # source:  https://www.openssh.org/legacy.html
-ssh -oHostKeyAlgorithms=+ssh-rsa {user}@{serverip}
+ssh -o HostKeyAlgorithms=+ssh-rsa {user}@{serverip}
+
+# specify options for connection -o
+ssh -o PubkeyAuthentication=no {user}@{server}  #use this to test connectiong whitout a key
 
 
-# help: https://www.ssh.com/academy/ssh
-# help: https://gatezh.com/posts/macos-secure-enclave-ssh-keys/
+# to-do: https://gatezh.com/posts/macos-secure-enclave-ssh-keys/
 # to-do: send a command via ssh:  ssh -t {user}@{server} 'sudo reboot'
 

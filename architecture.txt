@@ -1,15 +1,25 @@
 network and systems architecture
 
-osi model -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+osi -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 layer1 physical      the wires
 layer2 data link     defines format of data, simple switches routing by mac address
 layer3 network       physical path, routers and layer3 switchews, routing by ip address, vlans opereate here
 layer4 transport     transmission protocols tcp and udp
-                       tcp: reliable and ordered delivery of data packets 
-                       udp: faster data transmission without error-checking
 layer5 session       
 layer6 presentation  
 layer7 application   
+
+tcp: reliable and ordered delivery of data packets , you intrested in the actual whole precise data
+udp: faster data transmission without error-checking, you intrested in the latest data possible(time, livestream, zoomcall)
+
+packet build up:    every layer adds its own metadata to the actual data
+                                                                    data    application-layer7
+                                              udp-header + udp-data(data)   transport-layer4
+                          ip-header + ip-data(udp-header,udp-data)          network-layer3
+frame-header + frame-data(ip-header,ip-data) + frame-footer                 link-layer2
+
+to-do: whats in the header? tcp udp ip frame
+udp header: source port 16bit. destination port 16bit. lenght 16bit. checksum 16bit.
 
 lan cable -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 looking at the bottom, cable towards you, on the left is pin-1 on the right is pin-8
@@ -42,11 +52,12 @@ class a     10.0.0.0 - 10.255.255.255   /8
 class b   172.16.0.0 - 172.31.255.255   /24
 class c  192.168.0.0 - 192.168.255.255  /24
 
-loopback  127.0.0.0 - 127.255.255.255  /8
+loopback   127.0.0.0 - 127.255.255.255  /8
 to your own computer usually  127.0.0.1 loaclhost
 broadcast to all devices on local network  255.255.255.255
 
-169.254.0.0/16  link-local address; communication only whitin a subnetwork.
+169.254.0.0/16  link-local address. communication only whitin a subnetwork. APIPA automatic private IP addressing
+allows devices to communicate on a local network when they cannot obtain an IP address from a DHCP server.
 except 169.254.0.0/24 and 169.254.255.0/24 networks are prohibited for link-local
 help: https://en.wikipedia.org/wiki/Link-local_address
 
@@ -205,25 +216,21 @@ hardware key authentication -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
    something you have : device
    something you are  : fingerprint
 
-raid strategy for 3 disks -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+data storage +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+3-2-1 : 3 copy, 2 different medium, 1 copy offsite
 
-1. raid5 3 disks; survives 1 failure. 2 disk usable capacity
+1. raid strategy
+
+   raid5: 3 disks; survives 1 failure. 2 disk usable capacity
    problem is when 1 fail high chance the others fail too due to higher hardware stress on the same age disks.
    mitigation: periodically replace 1 disk while the array is healthy as a recovery test plus the new disk has a different life expectency so they dont fail at the same time 
    realistically you need 4 disks because you need 1 spare ready to swap in. half of all disk space usable
 
-2. raid1 mirror 2 disks then 1 configured as a hot spare. 1 disk usable capacity; third of all disk space usable
+   raid1: mirror 2 disks then 1 configured as a hot spare. 1 disk usable capacity; third of all disk space usable
 
-partitioning +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-# boot partition
-efi  fat32  500MiB-1024MiB
-
-# swap partition
-# on mechanical hdd put on a separate partititon
-# put in the begining of the hdd drive for faster times, faster head movements.
-# on ssh you can use swap file
-swap  2GiB-4GiB
-
-# system partition /
-# you can separate a home partition /home
+2. LTO tape storage for archive
+   LTFS linear tape file system
+   beginning of tape there is a index then rest of it is data
+   if you delete data you dont get the space back, reformat the whole tape to start over
+   it is for archiving data not to work with it, looks like simple to use
 

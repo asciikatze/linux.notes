@@ -11,6 +11,14 @@ sudo mokutil --sb-state  #is secure boot enabled?
 sudo mokutil --kek       #show kek certificates. key enrollment key database (keys for database changes)
 sudo mokutil --db        #show db certificates. secure boot authorized signature database
 
+-+-+-+-+-+-+ partitioning -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+# boot partition: efi  fat32  500MiB-1024MiB
+# swap partition: 2GiB-4GiB no more than ram size
+# on mechanical hdd put on a separate partititon. put in the begining of the hdd drive for faster times, faster head movements.
+# on ssh you can use swap file
+# system partition  /
+# home partition    /home
+
 -+-+-+-+-+-+ grub -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 # if you install grub you will might be given the choice of:
 /dev/sda  OR  /dev/sda1
